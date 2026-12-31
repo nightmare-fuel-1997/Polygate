@@ -282,12 +282,8 @@ pub fn resolve_scoped_exit(
                     if url.is_empty() {
                         return Err(format!("Route '{route_id}' has no proxy URL"));
                     }
-                    Ok((
-                        route_id.to_owned(),
-                        Exit::Proxy {
-                            url: url.to_owned(),
-                        },
-                    ))
+                    let url = super::system_proxy::resolve_proxy_url(url)?;
+                    Ok((route_id.to_owned(), Exit::Proxy { url }))
                 }
                 "relay" => {
                     if url.is_empty() {
@@ -396,6 +392,7 @@ pub fn reqwest_client_for_exit(
             "Relay routes require relay header signing and cannot use a plain client".to_owned(),
         ),
         Exit::Proxy { url } => {
+            let url = super::system_proxy::resolve_proxy_url(url)?;
             let proxy = reqwest::Proxy::all(url).map_err(|e| format!("Invalid proxy URL: {e}"))?;
             reqwest::Client::builder()
                 .no_proxy()

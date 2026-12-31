@@ -62,6 +62,8 @@ impl Exit {
         match self {
             Self::Direct {} | Self::Relay { .. } => Ok(direct.clone()),
             Self::Proxy { url } => {
+                let url = super::system_proxy::resolve_proxy_url(&url)
+                    .map_err(|_| StatusCode::BAD_GATEWAY)?;
                 let address = Url::parse(&url).map_err(|_| StatusCode::BAD_REQUEST)?;
                 if !matches!(
                     address.scheme(),

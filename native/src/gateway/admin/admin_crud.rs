@@ -91,7 +91,7 @@ pub(super) fn address(raw: &Value, proxy: bool) -> Result<(), &'static str> {
         .ok_or("Enter a valid server address including its protocol.")?;
     if url.host_str().is_none()
         || !(matches!(url.scheme(), "http" | "https")
-            || proxy && matches!(url.scheme(), "socks4" | "socks5"))
+            || proxy && matches!(url.scheme(), "socks4" | "socks5" | "system"))
     {
         return Err("Unsupported server address or protocol.");
     }

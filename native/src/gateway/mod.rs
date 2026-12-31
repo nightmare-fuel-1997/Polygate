@@ -167,6 +167,8 @@ mod native_deepai_stream;
 mod native_diagnostics;
 #[path = "../routing/gateway/native_exit_resolver.rs"]
 mod native_exit_resolver;
+#[path = "../routing/gateway/system_proxy.rs"]
+mod system_proxy;
 #[path = "../networking/common/native_extra_vpn_routes.rs"]
 mod native_extra_vpn_routes;
 #[path = "../providers/freebuff/gateway/native_freebuff_actions.rs"]
