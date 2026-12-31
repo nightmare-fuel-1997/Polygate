@@ -1,0 +1,57 @@
+name: Build Windows desktop
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build dashboard
+        shell: pwsh
+        run: |
+          npm ci --ignore-scripts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm run build:ui
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Ensure Rust stable (MSVC)
+        shell: pwsh
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+          rustc --version
+          cargo --version
+
+      - name: Build gateway + desktop app
+        shell: pwsh
+        run: |
+          cargo build --release --locked --manifest-path native/Cargo.toml
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Stage artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Copy-Item native/target/release/polygate-v2.exe out/
+          if (Test-Path resources) { Copy-Item resources out/resources -Recurse }
+          if (Test-Path vendor) { Copy-Item vendor out/vendor -Recurse }
+          Get-ChildItem out -Recurse -File | Select-Object FullName, Length | Format-Table -AutoSize
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: polygate-v2-windows-x64
+          path: out/
+          if-no-files-found: error
